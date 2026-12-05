@@ -1,0 +1,6 @@
+kafka.topic.user-random-topic: user-random-topic
+
+kafka:
+  clusters:
+    - name: local
+      bootstrapServers: 127.0.0.1:9092
