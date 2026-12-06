@@ -2,6 +2,7 @@ package com.vikas.learnkafka.user_service.service;
 
 import com.vikas.learnkafka.user_service.dto.CreateUserRequestDto;
 import com.vikas.learnkafka.user_service.entity.User;
+
 import com.vikas.learnkafka.user_service.event.UserCreatedEvent;
 import com.vikas.learnkafka.user_service.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
