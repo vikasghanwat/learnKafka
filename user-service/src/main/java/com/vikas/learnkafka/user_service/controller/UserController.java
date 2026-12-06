@@ -1,14 +1,14 @@
 package com.vikas.learnkafka.user_service.controller;
 
+import com.vikas.learnkafka.user_service.dto.CreateUserRequestDto;
+import com.vikas.learnkafka.user_service.event.UserCreatedEvent;
+import com.vikas.learnkafka.user_service.service.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.kafka.core.KafkaTemplate;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @Slf4j
@@ -16,17 +16,27 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class UserController {
 
-    private final KafkaTemplate<String, String> kafkaTemplate;
+    private final KafkaTemplate<Long, UserCreatedEvent> eventKafkaTemplate;
+    private final KafkaTemplate<Long, String> stringKafkaTemplate;
+    private final UserService userService;
     @Value("${kafka.topic.user-random-topic}")
     private String KAFKA_RANDOM_USER_TOPIC;
 
+    @PostMapping
+    public ResponseEntity<String> createUser(@RequestBody CreateUserRequestDto createUserRequestDto) {
+        userService.createUser(createUserRequestDto);
+        return ResponseEntity.ok("User is created");
+    }
+
+
     @PostMapping("/{message}")
     public ResponseEntity<String> sendMessage(@PathVariable String message) {
-
         for (int i = 0; i < 1000; i++) {
-            kafkaTemplate.send(KAFKA_RANDOM_USER_TOPIC, "" + i % 3, message + i);
+            stringKafkaTemplate.send(
+                    KAFKA_RANDOM_USER_TOPIC,
+                    (long) (i % 3),
+                    message + i);
         }
-
         return ResponseEntity.ok("Message queued");
     }
 
